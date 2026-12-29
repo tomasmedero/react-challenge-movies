@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { getAPIMedia } from '../helpers'
+import { loadMovieReleases } from '../helpers/movieReleases'
 
 type Props = {
   titleTypeInfo: string
@@ -29,7 +30,10 @@ export const CardTypeComponent = ({
   useEffect(() => {
     let isActive = true
 
-    getAPIMedia({ typeMedia: titleTypeInfo, typeSearch: link })
+    const request = link === 'streaming' || link === 'upcoming'
+      ? loadMovieReleases(link)
+      : getAPIMedia({ typeMedia: titleTypeInfo, typeSearch: link })
+    request
       .then((titles) => {
         if (isActive) {
           const selectedTitle = titles[previewIndex[link] || 0] || titles[0]

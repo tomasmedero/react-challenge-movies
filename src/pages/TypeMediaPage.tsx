@@ -4,6 +4,7 @@ import { TitleCard } from '../components/TitleCard'
 import { useParams } from 'react-router-dom'
 import { getAPIMedia } from '../helpers'
 import { useTypeSearch } from '../hooks/useTypeSearch'
+import { loadMovieReleases } from '../helpers/movieReleases'
 
 export const TypeMediaPage = () => {
   const [titles, setTitles] = useState<TitleInfo[]>([])
@@ -21,8 +22,14 @@ export const TypeMediaPage = () => {
       setIsLoading(true)
       setHasError(false)
       try {
-        const data = await getAPIMedia({ typeSearch, typeMedia })
-        if (active) setTitles(data)
+        const data = typeMedia === 'movie' && (typeSearch === 'upcoming' || typeSearch === 'streaming')
+          ? (await Promise.all([loadMovieReleases(typeSearch), loadMovieReleases(typeSearch, 2)])).flat()
+          : await getAPIMedia({ typeSearch, typeMedia })
+        if (typeSearch === 'upcoming' || typeSearch === 'streaming') {
+          data.sort((a, b) => (typeSearch === 'upcoming' ? 1 : -1) *
+            (a.releaseDate || '').localeCompare(b.releaseDate || ''))
+        }
+        if (active) setTitles(Array.from(new Map(data.map((title) => [title.id, title])).values()))
       } catch {
         if (active) setHasError(true)
       } finally {
@@ -51,7 +58,7 @@ export const TypeMediaPage = () => {
         ) : hasError ? (
           <p role='status' className='text-slate-300'>No pudimos cargar esta colección.</p>
         ) : (
-          <TitleCard titles={titles} />
+          titles.length ? <TitleCard titles={titles} /> : <p role='status'>No hay títulos disponibles en esta colección.</p>
         )}
       </div>
     </main>

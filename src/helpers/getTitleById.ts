@@ -1,6 +1,7 @@
 import { FlatRateProps, TitleInfo } from '../types/types'
 import { countryCode } from './countryCode'
 import { getTMDB } from './tmdbCache'
+import { isOriginalPlatform } from './platforms'
 
 type Props = {
   id: number
@@ -13,6 +14,17 @@ type ProviderCountry = {
   flatrate?: FlatRateProps[]
 }
 
+export async function getRegionalReleaseDate(id: number, region: string, upcoming: boolean, today: string) {
+  const url = `https://api.themoviedb.org/3/movie/${id}/release_dates`
+  const data = await getTMDB<{ results: { iso_3166_1: string; release_dates: { type: number; release_date: string }[] }[] }>(url, options)
+  const releases = data.results.find(({ iso_3166_1 }) => iso_3166_1 === region)?.release_dates || []
+  const theatrical = releases.filter(({ type }) => type === 2 || type === 3)
+  const dates = (theatrical.length ? theatrical : releases.filter(({ type }) => type === 4))
+    .map(({ release_date }) => release_date.slice(0, 10)).sort()
+  const released = dates.filter((date) => date <= today)
+  return upcoming ? dates[0] : released[released.length - 1] || dates[0]
+}
+
 const options = {
     method: 'GET',
     headers: {
@@ -22,16 +34,16 @@ const options = {
     },
   }
 
-export const getWatchProviders = async (id: number, typeMedia: string, countryName?: string) => {
+export const getWatchProviders = async (id: number, typeMedia: string, countryName?: string, market?: string) => {
   const url = `https://api.themoviedb.org/3/${typeMedia}/${id}/watch/providers`
   const data = await getTMDB<{ results?: Record<string, ProviderCountry> }>(url, options)
-  const region = countryCode[countryName || 'Argentina'] || 'AR'
+  const region = market || countryCode[countryName || 'Argentina'] || 'AR'
   const availability = data.results?.[region]
   return {
     link: availability?.link,
-    flatrate: (availability?.flatrate || []).filter(({ provider_name }) =>
-      region !== 'AR' || !/^movistar\s*(?:tv|play|plus|\+)?\s*$/i.test(provider_name.trim())
-    ),
+    flatrate: Array.from(new Map((availability?.flatrate || [])
+      .filter(({ provider_name }) => isOriginalPlatform(provider_name, region))
+      .map((provider) => [provider.provider_name.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '').replace(/^hbomax$/, 'max').replace(/^amazonprimevideo$/, 'primevideo'), provider])).values()),
   }
 }
 

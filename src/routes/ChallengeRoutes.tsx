@@ -21,6 +21,7 @@ export const ChallengeRoutes = () => {
         <Routes>
           <Route path='search/:searchQuery' element={<SearchPage />} />
           <Route path='tendency/:typeMedia' element={<TopTitlePage />} />
+          <Route path='tendency' element={<TopTitlePage />} />
           <Route path=':typeMedia' element={<TitleTypePage />} />
           <Route path='favorites' element={<FavoritesPage />} />
           <Route path=':typeMedia/:typeSearch' element={<TypeMediaPage />} />

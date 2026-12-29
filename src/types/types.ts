@@ -22,6 +22,8 @@ export interface TitleInfo {
   posterUrl: string
   backdropUrl?: string
   releaseDate?: string
+  popularity?: number
+  voteCount?: number
   nextEpisode?: { air_date: string; name?: string; season_number: number; episode_number: number }
   releaseDay: number | string
   rating: number
@@ -45,6 +47,7 @@ export interface SearchData {
   adult?: boolean
   overview: string
   vote_average: number
+  vote_count?: number
   name: string
   original_name?: string
   release_date?: string

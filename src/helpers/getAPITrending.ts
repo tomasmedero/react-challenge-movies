@@ -10,12 +10,13 @@ import { getTMDB } from './tmdbCache'
 type Props = {
   searchType: string
   period?: 'day' | 'week'
+  page?: number
 }
 
 export const getAPITrending = async (props: Props): Promise<TitleInfo[]> => {
-  const { searchType, period = 'week' } = props
+  const { searchType, period = 'week', page = 1 } = props
 
-  const url = `https://api.themoviedb.org/3/trending/${searchType}/${period}?language=es-ES`
+  const url = `https://api.themoviedb.org/3/trending/${searchType}/${period}?language=es-ES&page=${page}`
   const options = {
     method: 'GET',
     headers: {

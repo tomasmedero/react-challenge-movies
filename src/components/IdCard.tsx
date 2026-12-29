@@ -120,7 +120,7 @@ export const IdCard: React.FC<IdCardProps> = ({ title }) => {
             </div>
 
             <div className='mt-6 flex flex-wrap items-center gap-3 text-sm text-slate-300'>
-              <span className='rounded-lg bg-emerald-400 px-2.5 py-1.5 font-black text-emerald-950'>{title.rating === 0 ? 'Sin puntuación' : `${title.rating}/10`}</span>
+              <span className='rounded-lg bg-emerald-400 px-2.5 py-1.5 font-black text-emerald-950'>{title.rating === 0 ? 'Sin puntuación' : title.rating}</span>
               {details.map((detail) => <span key={detail}>{detail}</span>)}
             </div>
 

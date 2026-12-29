@@ -1,4 +1,5 @@
 export const useTypeSearch = (typeSearch?: string) => {
+  if (typeSearch === 'streaming') return { pageTitle: 'En streaming' }
   if (typeSearch === 'airing_today') {
     return { pageTitle: 'En Tv Hoy' }
   } else if (typeSearch === 'on_the_air') {

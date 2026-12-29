@@ -5,6 +5,8 @@ type Props = {
   typeSearch?: string
   typeMedia?: string
   region?: string
+  page?: number
+  discover?: Record<string, string>
 }
 
 // Función para formatear la fecha
@@ -29,11 +31,12 @@ function formatDate(dateString: string): string {
 
 // now_playing, popular, top_rated, upcoming
 export const getAPIMedia = async (props: Props): Promise<TitleInfo[]> => {
-  const { typeSearch, typeMedia, region } = props
+  const { typeSearch, typeMedia, region, page = 1, discover } = props
 
-  const params = new URLSearchParams({ language: 'es-ES', page: '1' })
+  const params = new URLSearchParams({ language: 'es-ES', page: String(page), ...discover })
   if (region) params.set('region', region)
-  const url = `https://api.themoviedb.org/3/${typeMedia}/${typeSearch}?${params}`
+  const path = discover ? `discover/${typeMedia}` : `${typeMedia}/${typeSearch}`
+  const url = `https://api.themoviedb.org/3/${path}?${params}`
 
   const options = {
     method: 'GET',
@@ -90,6 +93,8 @@ export const getAPIMedia = async (props: Props): Promise<TitleInfo[]> => {
       posterUrl: posterUrl || '/posterWhite.jpg',
       releaseDay: releaseDay || '',
       releaseDate: typeMedia === 'movie' ? media.release_date : media.first_air_date,
+      popularity: media.popularity,
+      voteCount: media.vote_count,
       rating: Number(rating) || 0,
       media_type,
     }

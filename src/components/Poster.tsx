@@ -4,13 +4,13 @@ import { getWatchProviders } from '../helpers/getTitleById'
 import { RootState } from '../store/store'
 import { FlatRateProps } from '../types/types'
 
-export const Poster = ({ id, mediaType, src }: { id: number; mediaType?: string; src: string }) => {
+export const Poster = ({ id, mediaType, src, market }: { id: number; mediaType?: string; src: string; market?: string }) => {
   const ref = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(false)
   const [failedSource, setFailedSource] = useState<string>()
   const country = useSelector((state: RootState) => state.country.name)
   const [availability, setAvailability] = useState<{ key: string; logos: FlatRateProps[] }>()
-  const key = `${mediaType}:${id}:${country}`
+  const key = `${mediaType}:${id}:${market || country}`
   const logos = availability?.key === key ? availability.logos : []
   const source = failedSource === src ? '/posterWhite.jpg' : src
   const image = source.match(/^https:\/\/image\.tmdb\.org\/t\/p\/w500\/+(.+)$/)
@@ -27,7 +27,7 @@ export const Poster = ({ id, mediaType, src }: { id: number; mediaType?: string;
   useEffect(() => {
     if (!visible || (mediaType !== 'movie' && mediaType !== 'tv')) return
     let active = true
-    getWatchProviders(id, mediaType, country).then((providers) => {
+    getWatchProviders(id, mediaType, country, market).then((providers) => {
       const unique = new Map<number, FlatRateProps>()
       for (const provider of providers.flatrate) {
         if (provider.logo_path && !unique.has(provider.provider_id)) unique.set(provider.provider_id, provider)
@@ -35,7 +35,7 @@ export const Poster = ({ id, mediaType, src }: { id: number; mediaType?: string;
       if (active) setAvailability({ key, logos: Array.from(unique.values()).slice(0, 3) })
     }).catch(() => undefined)
     return () => { active = false }
-  }, [visible, id, mediaType, country, key])
+  }, [visible, id, mediaType, country, market, key])
 
   return (
     <div ref={ref} className='h-full w-full'>
@@ -49,7 +49,7 @@ export const Poster = ({ id, mediaType, src }: { id: number; mediaType?: string;
           {logos.map((provider) => (
             <img key={provider.provider_id} src={`https://image.tmdb.org/t/p/w45${provider.logo_path}`}
               alt={provider.provider_name} title={provider.provider_name} draggable={false}
-              className='h-6 w-6 rounded-md sm:h-7 sm:w-7' />
+              className='h-7 w-7 rounded-md object-contain sm:h-8 sm:w-8' />
           ))}
         </div>
       )}

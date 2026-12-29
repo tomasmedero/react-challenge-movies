@@ -49,7 +49,7 @@ export const Navbar = () => {
         <ul className='hidden items-center gap-5 md:flex'>
           <NavOptions optionlink='tv' title='Series' />
           <NavOptions optionlink='movie' title='Películas' />
-          <NavOptions optionlink='tendency/movie' title='Tendencias' />
+          <NavOptions optionlink='tendency' title='Tendencias' />
           {status === 'autenticado' && <NavOptions optionlink='favorites' title='Favoritos' />}
         </ul>
 
@@ -98,7 +98,7 @@ export const Navbar = () => {
               <ul className='absolute right-0 mt-3 w-52 space-y-1 rounded-xl border border-slate-700 bg-slate-900 p-2 text-slate-100 shadow-xl' onClick={() => setIsOpenMobileMenu(false)}>
                 <NavOptions optionlink='tv' title='Series' />
                 <NavOptions optionlink='movie' title='Películas' />
-                <NavOptions optionlink='tendency/movie' title='Tendencias' />
+                <NavOptions optionlink='tendency' title='Tendencias' />
                 {status === 'autenticado' && <NavOptions optionlink='favorites' title='Favoritos' />}
               </ul>
             )}

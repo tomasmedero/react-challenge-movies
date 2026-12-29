@@ -7,10 +7,10 @@ import { Pagination } from '../components/paginationComponent'
 import { TitleCard } from '../components/TitleCard'
 import { getAPISearch, isRestrictedSearchQuery } from '../helpers/getAPISearch'
 import { TitleInfo } from '../types/types'
-import { useSelector } from 'react-redux'
-import { RootState } from '../store/store'
-import { countryCode } from '../helpers/countryCode'
-import { getAPIMedia } from '../helpers/getAPIMedia'
+import { loadMovieReleases } from '../helpers/movieReleases'
+
+const loadRecent = (page: number) => loadMovieReleases('now_playing', page)
+const loadUpcoming = (page: number) => loadMovieReleases('upcoming', page)
 
 type SearchBarProps = {
   value: string
@@ -60,20 +60,6 @@ export const SearchPage = () => {
   const [retryCount, setRetryCount] = useState(0)
   const navigate = useNavigate()
   const { searchQuery: paramSearchQuery } = useParams()
-  const country = useSelector((state: RootState) => state.country.name)
-  const region = countryCode[country || 'Argentina'] || 'AR'
-  const loadRecent = useCallback(async () => {
-    const today = new Date().toLocaleDateString('sv-SE')
-    const titles = await getAPIMedia({ typeMedia: 'movie', typeSearch: 'now_playing', region })
-    return titles.filter(({ releaseDate }) => releaseDate && releaseDate <= today)
-      .sort((a, b) => (b.releaseDate || '').localeCompare(a.releaseDate || ''))
-  }, [region])
-  const loadUpcoming = useCallback(async () => {
-    const today = new Date().toLocaleDateString('sv-SE')
-    const titles = await getAPIMedia({ typeMedia: 'movie', typeSearch: 'upcoming', region })
-    return titles.filter(({ releaseDate }) => releaseDate && releaseDate > today)
-      .sort((a, b) => (a.releaseDate || '').localeCompare(b.releaseDate || ''))
-  }, [region])
 
   const fetchResults = useCallback(
     async (query: string, requestedPage: number, signal: AbortSignal) => {
@@ -157,8 +143,8 @@ export const SearchPage = () => {
           <CarouselComponent searchType='movie' title='Top 10 de películas de la semana' ranked />
           <CarouselComponent searchType='tv' title='Top 10 de series de la semana' ranked />
           <CarouselComponent searchType='all' title='Tendencias de hoy' period='day' />
-          <CarouselComponent searchType='movie' title='Estrenos recientes' loadTitles={loadRecent} />
-          <CarouselComponent searchType='movie' title='Próximos estrenos' loadTitles={loadUpcoming} />
+          <CarouselComponent searchType='movie' title='Estrenos recientes' loadTitles={loadRecent} releaseOrder='desc' />
+          <CarouselComponent searchType='movie' title='Próximos estrenos' loadTitles={loadUpcoming} releaseOrder='asc' />
         </section>
       </main>
     )

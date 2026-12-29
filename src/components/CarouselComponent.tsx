@@ -12,7 +12,9 @@ interface CarouselProps {
   className?: string
   period?: 'day' | 'week'
   ranked?: boolean
-  loadTitles?: () => Promise<TitleInfo[]>
+  releaseOrder?: 'asc' | 'desc'
+  market?: string
+  loadTitles?: (page: number) => Promise<TitleInfo[]>
 }
 
 const getRatingColorClass = (rating: number) => {
@@ -22,11 +24,17 @@ const getRatingColorClass = (rating: number) => {
   return 'bg-slate-700 text-slate-200'
 }
 
-export const CarouselComponent = ({ searchType, title, className, period, ranked, loadTitles }: CarouselProps) => {
+export const CarouselComponent = ({ searchType, title, className, period, ranked, loadTitles, releaseOrder, market }: CarouselProps) => {
   const [titles, setTitles] = useState<TitleInfo[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState(false)
   const [attempt, setAttempt] = useState(0)
+  const [limit, setLimit] = useState(ranked ? 10 : 16)
+  const [page, setPage] = useState(1)
+  const [hasMore, setHasMore] = useState(true)
+  const [expanding, setExpanding] = useState(false)
+  const [moreError, setMoreError] = useState(false)
+  const generation = useRef({ active: false })
   const { key } = useLocation()
   const positionKey = `${key}:${title}`
   const carouselRef = useRef<HTMLDivElement>(null)
@@ -51,30 +59,71 @@ export const CarouselComponent = ({ searchType, title, className, period, ranked
   }
 
   useEffect(() => {
-    let isActive = true
+    const requestState = { active: true }
+    generation.current = requestState
+    setPage(1)
+    setLimit(ranked ? 10 : 16)
+    setHasMore(true)
+    setExpanding(false)
+    setMoreError(false)
 
     setIsLoading(true)
     setError(false)
-    const request = loadTitles ? loadTitles() : getAPITrending({ searchType, period })
+    const request = loadTitles ? loadTitles(1) : getAPITrending({ searchType, period })
     request
       .then((data) => {
-        if (isActive) setTitles(data.slice(0, ranked ? 10 : 16))
+        if (requestState.active) setTitles(uniqueTitles(data))
       })
-      .catch(() => { if (isActive) setError(true) })
+      .catch(() => { if (requestState.active) setError(true) })
       .finally(() => {
-        if (isActive) setIsLoading(false)
+        if (requestState.active) setIsLoading(false)
       })
 
     return () => {
-      isActive = false
+      requestState.active = false
     }
   }, [searchType, period, ranked, loadTitles, attempt])
+
+  async function showMore() {
+    if (limit < titles.length) {
+      setLimit(limit + 10)
+      return
+    }
+    const current = generation.current
+    setExpanding(true)
+    setMoreError(false)
+    try {
+      const nextPage = page + 1
+      const data = await (loadTitles ? loadTitles(nextPage) : getAPITrending({ searchType, period, page: nextPage }))
+      if (!current.active) return
+      const combined = uniqueTitles([...titles, ...data])
+      if (releaseOrder) {
+        combined.sort((a, b) => (releaseOrder === 'asc' ? 1 : -1) *
+          (a.releaseDate || '').localeCompare(b.releaseDate || ''))
+      }
+      setTitles(combined)
+      setPage(nextPage)
+      setHasMore(nextPage < 5)
+      setLimit(limit + 10)
+    } catch {
+      if (current.active) setMoreError(true)
+    } finally {
+      if (current.active) setExpanding(false)
+    }
+  }
 
   return (
     <section className={className}>
       <div className='mb-5 flex items-end justify-between gap-4'>
-        <div>
+        <div className='flex flex-wrap items-center gap-x-3 gap-y-1'>
           <h2 className='text-xl font-extrabold text-white sm:text-3xl'>{title}</h2>
+          {!isLoading && !error && (hasMore || limit < titles.length) && (
+            <button type='button' disabled={expanding} onClick={showMore}
+              className='rounded-md border border-slate-700 px-2 py-1 text-xs font-semibold text-cyan-200 hover:bg-slate-800 disabled:opacity-50'>
+              {expanding ? 'Cargando…' : 'Ver más'}
+            </button>
+          )}
+          {moreError && <span role='status' className='text-xs text-rose-300'>No se pudieron cargar más títulos.</span>}
         </div>
         {!isLoading && !error && titles.length > 1 && <div className='flex items-center gap-2'>
           <button
@@ -115,8 +164,8 @@ export const CarouselComponent = ({ searchType, title, className, period, ranked
         }}
         onDragStart={(event) => event.preventDefault()}
         onPointerDown={(event) => {
-          if (event.pointerType !== 'mouse' || event.button !== 0) return
           suppressClick.current = false
+          if (event.pointerType !== 'mouse' || event.button !== 0) return
           drag.current = { pointerId: event.pointerId, x: event.clientX, left: event.currentTarget.scrollLeft, moved: false }
         }}
         onPointerMove={(event) => {
@@ -168,14 +217,14 @@ export const CarouselComponent = ({ searchType, title, className, period, ranked
                 <div className='mt-3 h-4 rounded bg-slate-800' />
               </div>
             ))
-          : titles.map(({ id, posterUrl, name, rating, media_type, releaseDay }, index) => (
+          : titles.slice(0, limit).map(({ id, posterUrl, name, rating, media_type, releaseDay }, index) => (
               <article key={`${media_type}-${id}`} className='group w-36 flex-none snap-start sm:w-48'>
                 <Link to={`/card/${media_type}/${id}`} className='block focus:outline-none'>
                   <div className='relative aspect-[2/3] overflow-hidden rounded-2xl bg-slate-800 shadow-xl shadow-black/20 ring-1 ring-white/10 motion-safe:transition motion-safe:duration-300 motion-safe:group-hover:-translate-y-1 group-hover:ring-cyan-400/60 group-focus-within:ring-2 group-focus-within:ring-cyan-400'>
-                    <Poster id={id} mediaType={media_type} src={posterUrl} />
+                    <Poster id={id} mediaType={media_type} src={posterUrl} market={market} />
                     <div className='absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-slate-950/90 to-transparent' />
                     <span className={`absolute right-2 top-2 rounded-lg px-2 py-1 text-xs font-black shadow ${getRatingColorClass(Number(rating))}`}>
-                      {Number(rating) === 0 ? 'Sin puntaje' : <><span aria-hidden='true'>★ </span><span className='sr-only'>Puntaje </span>{Number(rating).toFixed(1)}/10</>}
+                      {Number(rating) === 0 ? '—' : Number(rating).toFixed(1)}
                     </span>
                   </div>
                   {ranked && <p className='mt-3 text-xs font-bold uppercase tracking-widest text-cyan-300'>Puesto {index + 1}</p>}
@@ -187,4 +236,8 @@ export const CarouselComponent = ({ searchType, title, className, period, ranked
       </div>}
     </section>
   )
+}
+
+function uniqueTitles(titles: TitleInfo[]) {
+  return Array.from(new Map(titles.map((title) => [`${title.media_type}:${title.id}`, title])).values())
 }

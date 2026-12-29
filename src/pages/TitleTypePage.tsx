@@ -4,6 +4,7 @@ import { usePageInfo } from '../hooks/usePageInfo'
 
 const movieCategories = [
   { link: 'now_playing', title: 'En el cine', description: 'Los estrenos que podés ver ahora.' },
+  { link: 'streaming', title: 'En streaming', description: 'Los estrenos recientes que ya podés ver en plataformas de streaming.' },
   { link: 'upcoming', title: 'Próximos estrenos', description: 'Lo que llega muy pronto a la pantalla.' },
   { link: 'top_rated', title: 'Mejor valoradas', description: 'Las favoritas del público y la crítica.' },
   { link: 'popular', title: 'Más populares', description: 'Las películas que todos están mirando.' },
