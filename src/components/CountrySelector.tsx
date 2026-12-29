@@ -57,13 +57,13 @@ export const CountrySelector = () => {
       </button>
 
       {isOpen && (
-        <ul id={listboxId} role='listbox' aria-label='Seleccionar país' className='absolute right-0 z-10 mt-2 w-40 max-h-60 overflow-auto rounded-xl border border-slate-200 bg-white py-1 text-slate-800 shadow-xl'>
+        <ul id={listboxId} role='listbox' aria-label='Seleccionar país' className='absolute right-0 z-10 mt-2 w-40 max-h-60 overflow-auto rounded-xl border border-slate-700 bg-slate-900 py-1 text-slate-100 shadow-xl'>
           {AVAILABLE_COUNTRIES.map((country) => (
             <li key={country.abbreviation} role='option' aria-selected={selectedCountry.name === country.name}>
               <button
                 type='button'
                 onClick={() => handleCountrySelect(country.name)}
-                className={`flex w-full items-center px-3 py-2.5 text-left text-sm text-slate-800 hover:bg-slate-100 focus:bg-slate-100 focus:outline-none ${selectedCountry.name === country.name ? 'bg-cyan-50 font-semibold text-cyan-800' : ''}`}
+                className={`flex w-full items-center px-3 py-2.5 text-left text-sm text-slate-100 hover:bg-slate-800 focus:bg-slate-800 focus:outline-none ${selectedCountry.name === country.name ? 'bg-cyan-950 font-semibold text-cyan-200' : ''}`}
               >
                 <img src={country.flagImage} alt='' className='h-4 sm:h-5 w-auto mr-1 sm:mr-2' />
                 <span className='truncate'>{country.name}</span>

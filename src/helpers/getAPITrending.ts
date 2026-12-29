@@ -2,18 +2,20 @@
 // eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI0NWVmZWE5YmY0ZDE2YTI4MjUyM2MzN2IzMGNiNTY0MyIsInN1YiI6IjY0ZjdkMzFkNGNjYzUwMDEzODhkMTUzYSIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.h-99PXOZw4FE5uFD613iE26WD81LEeycSyirgNJ99OQ
 
 import { SearchData, TitleInfo } from '../types/types'
+import { getTMDB } from './tmdbCache'
 
 //Poster
 //https://image.tmdb.org/t/p/w500/[PosterLink]
 
 type Props = {
   searchType: string
+  period?: 'day' | 'week'
 }
 
 export const getAPITrending = async (props: Props): Promise<TitleInfo[]> => {
-  const { searchType } = props
+  const { searchType, period = 'week' } = props
 
-  const url = `https://api.themoviedb.org/3/trending/${searchType}/week?language=es-ES`
+  const url = `https://api.themoviedb.org/3/trending/${searchType}/${period}?language=es-ES`
   const options = {
     method: 'GET',
     headers: {
@@ -23,9 +25,7 @@ export const getAPITrending = async (props: Props): Promise<TitleInfo[]> => {
     },
   }
 
-  const res = await fetch(url, options)
-
-  const data = await res.json()
+  const data = await getTMDB<{ results: SearchData[] }>(url, options)
 
   const titleData: TitleInfo[] = data.results
     .filter(
@@ -88,13 +88,13 @@ export const getAPITrending = async (props: Props): Promise<TitleInfo[]> => {
 
     return {
       id,
-      name,
-      originalName,
-      description,
+      name: name || 'Sin título',
+      originalName: originalName || '',
+      description: description || '',
       programType,
-      posterUrl,
-      releaseDay,
-      rating,
+      posterUrl: posterUrl || '/posterWhite.jpg',
+      releaseDay: releaseDay || '',
+      rating: Number(rating) || 0,
       media_type,
     }
   })

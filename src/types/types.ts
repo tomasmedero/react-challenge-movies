@@ -21,6 +21,8 @@ export interface TitleInfo {
   programType?: string
   posterUrl: string
   backdropUrl?: string
+  releaseDate?: string
+  nextEpisode?: { air_date: string; name?: string; season_number: number; episode_number: number }
   releaseDay: number | string
   rating: number
   episodes?: number

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getAPITrending } from '../helpers'
 import { TitleInfo } from '../types/types'
-import { TitleCard } from '../components'
+import { TitleCard } from '../components/TitleCard'
 import { usePageInfo } from '../hooks/usePageInfo'
 import { useParams } from 'react-router-dom'
 

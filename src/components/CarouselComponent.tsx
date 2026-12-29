@@ -1,12 +1,18 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { getAPITrending } from '../helpers'
 import { TitleInfo } from '../types/types'
+import { Poster } from './Poster'
+
+const rowPositions = new Map<string, number>()
 
 interface CarouselProps {
   searchType: string
   title: string
   className?: string
+  period?: 'day' | 'week'
+  ranked?: boolean
+  loadTitles?: () => Promise<TitleInfo[]>
 }
 
 const getRatingColorClass = (rating: number) => {
@@ -16,10 +22,22 @@ const getRatingColorClass = (rating: number) => {
   return 'bg-slate-700 text-slate-200'
 }
 
-export const CarouselComponent = ({ searchType, title, className }: CarouselProps) => {
+export const CarouselComponent = ({ searchType, title, className, period, ranked, loadTitles }: CarouselProps) => {
   const [titles, setTitles] = useState<TitleInfo[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  const { key } = useLocation()
+  const positionKey = `${key}:${title}`
   const carouselRef = useRef<HTMLDivElement>(null)
+  const drag = useRef<{ pointerId: number; x: number; left: number; moved: boolean }>()
+  const suppressClick = useRef(false)
+
+  useLayoutEffect(() => {
+    if (!isLoading && carouselRef.current) {
+      carouselRef.current.scrollLeft = rowPositions.get(positionKey) || 0
+    }
+  }, [isLoading, positionKey])
 
   const scrollCarousel = (direction: 'previous' | 'next') => {
     const carousel = carouselRef.current
@@ -28,18 +46,21 @@ export const CarouselComponent = ({ searchType, title, className }: CarouselProp
     const distance = Math.max(280, carousel.clientWidth * 0.75)
     carousel.scrollBy({
       left: direction === 'next' ? distance : -distance,
-      behavior: 'smooth',
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
     })
   }
 
   useEffect(() => {
     let isActive = true
 
-    getAPITrending({ searchType })
+    setIsLoading(true)
+    setError(false)
+    const request = loadTitles ? loadTitles() : getAPITrending({ searchType, period })
+    request
       .then((data) => {
-        if (isActive) setTitles(data)
+        if (isActive) setTitles(data.slice(0, ranked ? 10 : 16))
       })
-      .catch((error) => console.error('No se pudieron cargar las tendencias:', error))
+      .catch(() => { if (isActive) setError(true) })
       .finally(() => {
         if (isActive) setIsLoading(false)
       })
@@ -47,16 +68,15 @@ export const CarouselComponent = ({ searchType, title, className }: CarouselProp
     return () => {
       isActive = false
     }
-  }, [searchType])
+  }, [searchType, period, ranked, loadTitles, attempt])
 
   return (
     <section className={className}>
       <div className='mb-5 flex items-end justify-between gap-4'>
         <div>
-          <p className='mb-1 text-xs font-bold uppercase tracking-[0.18em] text-cyan-400'>Selección destacada</p>
           <h2 className='text-xl font-extrabold text-white sm:text-3xl'>{title}</h2>
         </div>
-        <div className='flex items-center gap-2'>
+        {!isLoading && !error && titles.length > 1 && <div className='flex items-center gap-2'>
           <button
             type='button'
             onClick={() => scrollCarousel('previous')}
@@ -73,14 +93,67 @@ export const CarouselComponent = ({ searchType, title, className }: CarouselProp
           >
             <span aria-hidden='true'>›</span>
           </button>
-        </div>
+        </div>}
       </div>
 
-      <div
+      {error ? (
+        <p role='status' className='text-slate-300'>No pudimos cargar esta sección. <button className='text-cyan-300 underline' onClick={() => setAttempt(attempt + 1)}>Reintentar</button></p>
+      ) : !isLoading && titles.length === 0 ? (
+        <p className='text-slate-300'>Todavía no hay títulos para mostrar.</p>
+      ) : <div
         ref={carouselRef}
-        className='no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-4 sm:gap-5'
+        className='no-scrollbar flex cursor-grab snap-x snap-mandatory gap-4 overflow-x-auto pb-4 pt-1 sm:gap-5'
         tabIndex={0}
         aria-label={title}
+        onScroll={(event) => {
+          if (isLoading) return
+          if (rowPositions.size >= 150 && !rowPositions.has(positionKey)) {
+            const oldest = rowPositions.keys().next().value
+            if (oldest !== undefined) rowPositions.delete(oldest)
+          }
+          rowPositions.set(positionKey, event.currentTarget.scrollLeft)
+        }}
+        onDragStart={(event) => event.preventDefault()}
+        onPointerDown={(event) => {
+          if (event.pointerType !== 'mouse' || event.button !== 0) return
+          suppressClick.current = false
+          drag.current = { pointerId: event.pointerId, x: event.clientX, left: event.currentTarget.scrollLeft, moved: false }
+        }}
+        onPointerMove={(event) => {
+          const start = drag.current
+          if (!start || start.pointerId !== event.pointerId) return
+          if (event.buttons !== 1) { drag.current = undefined; return }
+          const delta = event.clientX - start.x
+          if (!start.moved && Math.abs(delta) < 7) return
+          const row = event.currentTarget
+          if (!start.moved) {
+            start.moved = true
+            suppressClick.current = true
+            row.setPointerCapture(event.pointerId)
+            row.dataset.dragging = 'true'
+          }
+          row.scrollLeft = start.left - delta
+        }}
+        onPointerLeave={() => { if (!drag.current?.moved) drag.current = undefined }}
+        onPointerUp={(event) => {
+          drag.current = undefined
+          delete event.currentTarget.dataset.dragging
+        }}
+        onLostPointerCapture={(event) => {
+          drag.current = undefined
+          delete event.currentTarget.dataset.dragging
+        }}
+        onPointerCancel={(event) => {
+          drag.current = undefined
+          suppressClick.current = false
+          delete event.currentTarget.dataset.dragging
+        }}
+        onClickCapture={(event) => {
+          if (!suppressClick.current || event.detail === 0) return
+          event.preventDefault()
+          event.stopPropagation()
+          suppressClick.current = false
+        }}
         onKeyDown={(event) => {
           if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
             event.preventDefault()
@@ -95,11 +168,12 @@ export const CarouselComponent = ({ searchType, title, className }: CarouselProp
                 <div className='mt-3 h-4 rounded bg-slate-800' />
               </div>
             ))
-          : titles.map(({ id, posterUrl, name, rating, media_type, releaseDay }) => (
+          : titles.map(({ id, posterUrl, name, rating, media_type, releaseDay }, index) => (
               <article key={`${media_type}-${id}`} className='group w-36 flex-none snap-start sm:w-48'>
                 <Link to={`/card/${media_type}/${id}`} className='block focus:outline-none'>
-                  <div className='relative aspect-[2/3] overflow-hidden rounded-2xl bg-slate-800 shadow-xl shadow-black/20 ring-1 ring-white/10 transition duration-300 group-hover:-translate-y-1 group-hover:ring-cyan-400/60 group-focus-within:ring-2 group-focus-within:ring-cyan-400'>
-                    <img src={posterUrl} alt={`Póster de ${name}`} loading='lazy' className='h-full w-full object-cover transition duration-500 group-hover:scale-105' />
+                  <div className='relative aspect-[2/3] overflow-hidden rounded-2xl bg-slate-800 shadow-xl shadow-black/20 ring-1 ring-white/10 motion-safe:transition motion-safe:duration-300 motion-safe:group-hover:-translate-y-1 group-hover:ring-cyan-400/60 group-focus-within:ring-2 group-focus-within:ring-cyan-400'>
+                    <Poster id={id} mediaType={media_type} src={posterUrl} />
+                    {ranked && <span className='absolute left-2 top-2 z-10 rounded-lg bg-cyan-300 px-2 py-1 text-sm font-black text-slate-950'>#{index + 1}</span>}
                     <div className='absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-slate-950/90 to-transparent' />
                     <span className={`absolute right-2 top-2 rounded-lg px-2 py-1 text-xs font-black shadow ${getRatingColorClass(Number(rating))}`}>
                       {Number(rating) === 0 ? '—' : Number(rating).toFixed(1)}
@@ -110,7 +184,7 @@ export const CarouselComponent = ({ searchType, title, className }: CarouselProp
                 </Link>
               </article>
             ))}
-      </div>
+      </div>}
     </section>
   )
 }

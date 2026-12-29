@@ -25,7 +25,7 @@ export const Pagination = ({
             type='button'
             disabled={activePage === 1}
             onClick={() => onPageChange(activePage - 1)}
-            className='flex items-center justify-center px-3 h-8 leading-tight text-gray-500 bg-white border border-gray-300 rounded-s-lg hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50'
+            className='flex items-center justify-center px-3 h-8 leading-tight text-slate-200 bg-slate-900 border border-slate-700 rounded-s-lg hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50'
           >
             Anterior
           </button>
@@ -35,10 +35,10 @@ export const Pagination = ({
             <button
               type='button'
               aria-current={pageNumber === activePage ? 'page' : undefined}
-              className={`flex items-center justify-center px-3 h-8 leading-tight border border-gray-300 ${
+              className={`flex items-center justify-center px-3 h-8 leading-tight border border-slate-700 ${
                 pageNumber === activePage
-                  ? 'text-blue-600 bg-blue-50'
-                  : 'text-gray-500 bg-white hover:bg-gray-100'
+                  ? 'text-cyan-200 bg-cyan-950'
+                  : 'text-slate-200 bg-slate-900 hover:bg-slate-800'
               }`}
               onClick={() => onPageChange(pageNumber)}
             >
@@ -51,7 +51,7 @@ export const Pagination = ({
             type='button'
             disabled={activePage === totalPages}
             onClick={() => onPageChange(activePage + 1)}
-            className='flex items-center justify-center px-3 h-8 leading-tight text-gray-500 bg-white border border-gray-300 rounded-e-lg hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50'
+            className='flex items-center justify-center px-3 h-8 leading-tight text-slate-200 bg-slate-900 border border-slate-700 rounded-e-lg hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50'
           >
             Siguiente
           </button>

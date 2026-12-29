@@ -4,7 +4,6 @@ import { useDispatch, useSelector } from 'react-redux'
 import { RootState } from '../store/store'
 import { toggleFavorite } from '../store/titles/titleSlice'
 import { FavoriteTitle, FlatRateProps, IdCardProps } from '../types/types'
-import { CommentComponent } from './CommentComponent'
 import { Toast } from './Toast'
 
 type ProviderGroupProps = {
@@ -67,7 +66,10 @@ export const IdCard: React.FC<IdCardProps> = ({ title }) => {
         ? `${title.seasons} temporada${title.seasons === 1 ? '' : 's'}`
         : '',
     title.programType || '',
+    title.episodes != null ? `${title.episodes} episodio${title.episodes === 1 ? '' : 's'}` : '',
   ].filter(Boolean)
+  const nextEpisode = title.nextEpisode
+  const nextAirDate = nextEpisode?.air_date ? new Date(`${nextEpisode.air_date}T12:00:00`) : null
   const favorite: FavoriteTitle = {
     id: String(title.id),
     name: title.name,
@@ -102,7 +104,7 @@ export const IdCard: React.FC<IdCardProps> = ({ title }) => {
 
         <div className='relative mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 sm:py-16 md:grid-cols-[minmax(220px,320px)_1fr] md:gap-12 lg:px-8'>
           <div className='mx-auto w-full max-w-[300px] md:mx-0'>
-            <img src={title.posterUrl} alt={`Póster de ${title.name}`} className='aspect-[2/3] w-full rounded-3xl object-cover shadow-2xl shadow-black/50 ring-1 ring-white/15' />
+            <img src={title.posterUrl} alt={`Póster de ${title.name}`} decoding='async' className='aspect-[2/3] w-full rounded-3xl object-cover shadow-2xl shadow-black/50 ring-1 ring-white/15' />
           </div>
 
           <div className='flex min-w-0 flex-col justify-center rounded-3xl bg-slate-950/70 p-5 shadow-2xl shadow-black/20 ring-1 ring-white/10 backdrop-blur-md sm:p-8'>
@@ -136,6 +138,18 @@ export const IdCard: React.FC<IdCardProps> = ({ title }) => {
 
             <p className='mt-7 max-w-3xl text-base leading-7 text-slate-300 sm:text-lg sm:leading-8'>{title.description}</p>
 
+            {nextEpisode && nextAirDate && Number.isFinite(nextAirDate.getTime()) && (
+              <section className='mt-6 rounded-2xl border border-cyan-400/25 bg-cyan-400/10 p-4'>
+                <h2 className='font-bold text-cyan-300'>Próximo episodio</h2>
+                <p className='mt-1 text-slate-200'>
+                  Temporada {nextEpisode.season_number}, episodio {nextEpisode.episode_number}
+                  {nextEpisode.name && ` · ${nextEpisode.name}`}
+                </p>
+                <time dateTime={nextEpisode.air_date} className='mt-1 block text-sm text-slate-300'>
+                  {nextAirDate.toLocaleDateString('es', { dateStyle: 'long' })}
+                </time>
+              </section>
+            )}
             <div className='mt-9 rounded-3xl border border-white/10 bg-slate-900/75 p-5 shadow-xl backdrop-blur sm:p-7'>
               <div className='mb-6 flex flex-wrap items-baseline justify-between gap-2'>
                 <h2 className='text-xl font-black sm:text-2xl'>Dónde ver</h2>
@@ -156,7 +170,6 @@ export const IdCard: React.FC<IdCardProps> = ({ title }) => {
           </div>
         </div>
 
-        {status === 'autenticado' && <CommentComponent />}
       </main>
 
       {toast.show && <Toast message={toast.message} type={toast.type} onClose={() => setToast((current) => ({ ...current, show: false }))} />}

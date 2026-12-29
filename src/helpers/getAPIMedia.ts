@@ -1,8 +1,10 @@
 import { SearchData, TitleInfo } from '../types/types'
+import { getTMDB } from './tmdbCache'
 
 type Props = {
   typeSearch?: string
   typeMedia?: string
+  region?: string
 }
 
 // Función para formatear la fecha
@@ -27,9 +29,11 @@ function formatDate(dateString: string): string {
 
 // now_playing, popular, top_rated, upcoming
 export const getAPIMedia = async (props: Props): Promise<TitleInfo[]> => {
-  const { typeSearch, typeMedia } = props
+  const { typeSearch, typeMedia, region } = props
 
-  const url = `https://api.themoviedb.org/3/${typeMedia}/${typeSearch}?language=es-ES&page=1`
+  const params = new URLSearchParams({ language: 'es-ES', page: '1' })
+  if (region) params.set('region', region)
+  const url = `https://api.themoviedb.org/3/${typeMedia}/${typeSearch}?${params}`
 
   const options = {
     method: 'GET',
@@ -40,13 +44,7 @@ export const getAPIMedia = async (props: Props): Promise<TitleInfo[]> => {
     },
   }
 
-  const res = await fetch(url, options)
-
-  if (!res.ok) {
-    throw new Error(`TMDB respondió con el estado ${res.status}`)
-  }
-
-  const data = await res.json()
+  const data = await getTMDB<{ results: SearchData[] }>(url, options)
 
   const mediaData: TitleInfo[] = data.results
   .filter((media: SearchData) => !media.adult)
@@ -85,13 +83,14 @@ export const getAPIMedia = async (props: Props): Promise<TitleInfo[]> => {
 
     return {
       id,
-      name,
-      originalName,
-      description,
+      name: name || 'Sin título',
+      originalName: originalName || '',
+      description: description || '',
       programType,
-      posterUrl,
-      releaseDay,
-      rating,
+      posterUrl: posterUrl || '/posterWhite.jpg',
+      releaseDay: releaseDay || '',
+      releaseDate: typeMedia === 'movie' ? media.release_date : media.first_air_date,
+      rating: Number(rating) || 0,
       media_type,
     }
   })

@@ -52,16 +52,16 @@ export const LoginPage = () => {
 
   return (
     <>
-      <div className='bg-slate-700 relative flex flex-col justify-center min-h-screen overflow-hidden'>
-        <div className='bg-stone-100 w-full p-6 m-auto rounded-md shadow-xl lg:max-w-xl'>
-          <h1 className='text-3xl font-semibold text-center text-purple-700 uppercase'>
+      <div className='bg-slate-950 relative flex flex-col justify-center min-h-screen overflow-hidden'>
+        <div className='bg-slate-900 w-full p-6 m-auto rounded-md shadow-xl lg:max-w-xl'>
+          <h1 className='text-3xl font-semibold text-center text-violet-200 uppercase'>
             Iniciar Sesion
           </h1>
           <form action='' className='mt-6' onSubmit={handleSubmit(onSubmit)}>
             <div className='mb-2'>
               <label
                 htmlFor='email'
-                className='block text-sm font-semibold text-gray-800'
+                className='block text-sm font-semibold text-slate-100'
               >
                 Email
               </label>
@@ -76,16 +76,16 @@ export const LoginPage = () => {
                     message: 'Ingrese un email válido',
                   },
                 })}
-                className='block w-full px-4 py-2 mt-2 text-gray-700 bg-white border rounded-md focus:border-purple-400 focus:ring-purple-300 focus:outline-none focus:ring focus:ring-opacity-40'
+                className='block w-full px-4 py-2 mt-2 text-slate-200 bg-slate-800 border border-slate-600 rounded-md focus:border-purple-400 focus:ring-purple-300 focus:outline-none focus:ring focus:ring-opacity-40'
               />
               {errors.email && (
-                <span className='text-red-700'>{errors.email.message}</span>
+                <span className='text-red-300'>{errors.email.message}</span>
               )}
             </div>
             <div className='mb-2'>
               <label
                 htmlFor='password'
-                className='block text-sm font-semibold text-gray-800'
+                className='block text-sm font-semibold text-slate-100'
               >
                 Contraseña
               </label>
@@ -100,10 +100,10 @@ export const LoginPage = () => {
                     message: 'La contaseña debe tener al menos 6 caracteres',
                   },
                 })}
-                className='block w-full px-4 py-2 mt-2 text-gray-700 bg-white border rounded-md focus:border-purple-400 focus:ring-purple-300 focus:outline-none focus:ring focus:ring-opacity-40'
+                className='block w-full px-4 py-2 mt-2 text-slate-200 bg-slate-800 border border-slate-600 rounded-md focus:border-purple-400 focus:ring-purple-300 focus:outline-none focus:ring focus:ring-opacity-40'
               />
               {errors.password && (
-                <span className='text-red-700'>{errors.password.message}</span>
+                <span className='text-red-300'>{errors.password.message}</span>
               )}{' '}
             </div>
 
@@ -120,7 +120,7 @@ export const LoginPage = () => {
 
           {/* Barra separadora de redes sociales */}
           <div className='relative flex items-center justify-center w-full mt-6 border border-t'>
-            <div className='absolute px-5 bg-white bg-opacity-50'>O</div>
+            <div className='absolute px-5 bg-slate-800 bg-opacity-50'>O</div>
           </div>
 
           {/* Login con redes sociales */}
@@ -136,12 +136,12 @@ export const LoginPage = () => {
             </button>
           </div>
 
-          <p className='mt-8 text-xs font-light text-center text-gray-700'>
+          <p className='mt-8 text-xs font-light text-center text-slate-200'>
             {' '}
             No tienes una cuenta?{' '}
             <Link
               to='/auth/register'
-              className='font-medium text-purple-600 hover:underline'
+              className='font-medium text-violet-300 hover:underline'
             >
               Registrate{' '}
             </Link>

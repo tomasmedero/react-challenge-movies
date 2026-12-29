@@ -1,6 +1,6 @@
 export const NoResultComponent = () => {
   return (
-    <div className='m-4 bg-red-200 text-red-700 rounded text-center p-3'>
+    <div className='my-4 rounded-xl border border-slate-700 bg-slate-900 p-4 text-center text-slate-200'>
       No se encuentran resultados
     </div>
   )

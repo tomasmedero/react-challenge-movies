@@ -1,37 +1,20 @@
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
-import { AuthRoutes } from '../auth/routes/AuthRoutes'
+import { LoadingPage } from '../auth/pages/LoadingPage'
 import { useCheckAuth } from '../hooks/useCheckAuth'
-import { LoadingPage } from '../auth/pages'
 import { ChallengeRoutes } from './ChallengeRoutes'
+
+const AuthRoutes = lazy(() => import('../auth/routes/AuthRoutes').then((module) => ({ default: module.AuthRoutes })))
 
 export const AppRouter = () => {
   const status = useCheckAuth()
 
-  if (status === 'chequeando') {
-    return <LoadingPage />
-  }
-
   return (
-    <>
-      {status === 'autenticado' ? (
-        <>
-          <div>
-            <Routes>
-              <Route path='/*' element={<ChallengeRoutes />} />
-              <Route path='/*' element={<Navigate to='/' />} />
-              <Route path='/auth/*' element={<Navigate to='/' />} />
-            </Routes>
-          </div>
-        </>
-      ) : (
-        <div>
-          <Routes>
-            <Route path='/*' element={<ChallengeRoutes />} />
-            <Route path='/auth/*' element={<AuthRoutes />} />
-            <Route path='/*' element={<Navigate to='/' />} />
-          </Routes>
-        </div>
-      )}
-    </>
+    <Suspense fallback={<LoadingPage />}>
+      <Routes>
+        <Route path='/auth/*' element={status === 'autenticado' ? <Navigate to='/' /> : <AuthRoutes />} />
+        <Route path='/*' element={<ChallengeRoutes />} />
+      </Routes>
+    </Suspense>
   )
 }

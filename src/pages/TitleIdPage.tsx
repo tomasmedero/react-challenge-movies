@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
 import { useParams } from 'react-router-dom'
-import { LoadingPage } from '../auth/pages'
+import { LoadingPage } from '../auth/pages/LoadingPage'
 import { IdCard } from '../components/IdCard'
 import { getTitleById } from '../helpers'
 import { RootState } from '../store/store'

@@ -1,4 +1,5 @@
 import { SearchData, SearchResponse, TitleInfo } from '../types/types'
+import { getTMDB } from './tmdbCache'
 
 type Props = {
   searchQuery: string
@@ -60,21 +61,14 @@ export const getAPISearch = async ({
   })
   const url = `https://api.themoviedb.org/3/search/multi?${params}`
 
-  const res = await fetch(url, {
+  const data = await getTMDB<{ results: SearchData[]; page: number; total_pages: number }>(url, {
     method: 'GET',
-    signal,
     headers: {
       accept: 'application/json',
       Authorization:
         'Bearer eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI0NWVmZWE5YmY0ZDE2YTI4MjUyM2MzN2IzMGNiNTY0MyIsInN1YiI6IjY0ZjdkMzFkNGNjYzUwMDEzODhkMTUzYSIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.h-99PXOZw4FE5uFD613iE26WD81LEeycSyirgNJ99OQ',
     },
-  })
-
-  if (!res.ok) {
-    throw new Error(`TMDB respondió con el estado ${res.status}`)
-  }
-
-  const data = await res.json()
+  }, signal)
   const results: TitleInfo[] = (data.results as SearchData[])
     .filter(
       ({ media_type, adult }) =>

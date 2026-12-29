@@ -1,5 +1,5 @@
 import { useParams } from 'react-router-dom'
-import { CardTypeComponent } from '../components'
+import { CardTypeComponent } from '../components/CardTypeComponent'
 import { usePageInfo } from '../hooks/usePageInfo'
 
 const movieCategories = [
