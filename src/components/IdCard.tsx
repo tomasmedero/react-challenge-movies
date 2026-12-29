@@ -53,11 +53,7 @@ export const IdCard: React.FC<IdCardProps> = ({ title }) => {
   const mediaType = title.media_type || ''
   const favoriteKey = `${mediaType}:${title.id}`
   const isFavorite = Boolean(favorites[favoriteKey])
-  const hasProviders = Boolean(
-    title.watchProviderFlatrate?.length ||
-      title.watchProviderRent?.length ||
-      title.watchProviderBuy?.length
-  )
+  const hasProviders = Boolean(title.watchProviderFlatrate?.length)
   const details = [
     title.releaseDay ? String(title.releaseDay) : '',
     title.runtime
@@ -156,14 +152,10 @@ export const IdCard: React.FC<IdCardProps> = ({ title }) => {
                 <span className='text-sm text-slate-400'>Disponibilidad en {countryName}</span>
               </div>
               {hasProviders ? (
-                <div className='grid gap-7 lg:grid-cols-3'>
-                  <ProviderGroup title='Suscripción' providers={title.watchProviderFlatrate || []} link={title.watchProviderLink} />
-                  <ProviderGroup title='Alquiler' providers={title.watchProviderRent || []} link={title.watchProviderLink} />
-                  <ProviderGroup title='Compra' providers={title.watchProviderBuy || []} link={title.watchProviderLink} />
-                </div>
+                <ProviderGroup title='Suscripción' providers={title.watchProviderFlatrate || []} link={title.watchProviderLink} />
               ) : (
                 <p className='rounded-2xl border border-white/10 bg-white/5 px-4 py-4 text-slate-300' role='status'>
-                  No encontramos opciones de streaming, alquiler o compra para {countryName}.
+                  No encontramos opciones de suscripción para {countryName}.
                 </p>
               )}
             </div>

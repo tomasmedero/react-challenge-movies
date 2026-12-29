@@ -173,13 +173,13 @@ export const CarouselComponent = ({ searchType, title, className, period, ranked
                 <Link to={`/card/${media_type}/${id}`} className='block focus:outline-none'>
                   <div className='relative aspect-[2/3] overflow-hidden rounded-2xl bg-slate-800 shadow-xl shadow-black/20 ring-1 ring-white/10 motion-safe:transition motion-safe:duration-300 motion-safe:group-hover:-translate-y-1 group-hover:ring-cyan-400/60 group-focus-within:ring-2 group-focus-within:ring-cyan-400'>
                     <Poster id={id} mediaType={media_type} src={posterUrl} />
-                    {ranked && <span className='absolute left-2 top-2 z-10 rounded-lg bg-cyan-300 px-2 py-1 text-sm font-black text-slate-950'>#{index + 1}</span>}
                     <div className='absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-slate-950/90 to-transparent' />
                     <span className={`absolute right-2 top-2 rounded-lg px-2 py-1 text-xs font-black shadow ${getRatingColorClass(Number(rating))}`}>
-                      {Number(rating) === 0 ? '—' : Number(rating).toFixed(1)}
+                      {Number(rating) === 0 ? 'Sin puntaje' : <><span aria-hidden='true'>★ </span><span className='sr-only'>Puntaje </span>{Number(rating).toFixed(1)}/10</>}
                     </span>
                   </div>
-                  <h3 className='mt-3 line-clamp-2 text-sm font-bold leading-5 text-slate-100 transition group-hover:text-cyan-300 sm:text-base'>{name}</h3>
+                  {ranked && <p className='mt-3 text-xs font-bold uppercase tracking-widest text-cyan-300'>Puesto {index + 1}</p>}
+                  <h3 className={`${ranked ? 'mt-1' : 'mt-3'} line-clamp-2 text-sm font-bold leading-5 text-slate-100 transition group-hover:text-cyan-300 sm:text-base`}>{name}</h3>
                   <p className='mt-1 text-xs text-slate-500'>{releaseDay || 'Fecha por confirmar'}</p>
                 </Link>
               </article>

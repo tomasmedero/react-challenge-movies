@@ -11,8 +11,6 @@ type Props = {
 type ProviderCountry = {
   link?: string
   flatrate?: FlatRateProps[]
-  rent?: FlatRateProps[]
-  buy?: FlatRateProps[]
 }
 
 const options = {
@@ -27,7 +25,14 @@ const options = {
 export const getWatchProviders = async (id: number, typeMedia: string, countryName?: string) => {
   const url = `https://api.themoviedb.org/3/${typeMedia}/${id}/watch/providers`
   const data = await getTMDB<{ results?: Record<string, ProviderCountry> }>(url, options)
-  return data.results?.[countryCode[countryName || 'Argentina'] || 'AR'] || {}
+  const region = countryCode[countryName || 'Argentina'] || 'AR'
+  const availability = data.results?.[region]
+  return {
+    link: availability?.link,
+    flatrate: (availability?.flatrate || []).filter(({ provider_name }) =>
+      region !== 'AR' || !/^movistar\s*(?:tv|play|plus|\+)?\s*$/i.test(provider_name.trim())
+    ),
+  }
 }
 
 type TitleDetails = {
@@ -84,8 +89,6 @@ export const getTitleById = async ({
       genres: data.genres,
       watchProviderLink: providers.link || '',
       watchProviderFlatrate: providers.flatrate || [],
-      watchProviderRent: providers.rent || [],
-      watchProviderBuy: providers.buy || [],
       media_type: typeMedia,
       programType: isMovie ? 'Película' : 'Serie TV',
     }

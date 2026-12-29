@@ -30,8 +30,6 @@ export interface TitleInfo {
   runtime?: number
   genres?: GenresProps[]
   watchProviderFlatrate?: FlatRateProps[]
-  watchProviderRent?: FlatRateProps[]
-  watchProviderBuy?: FlatRateProps[]
   watchProviderLink?: string
   media_type?: string
 }

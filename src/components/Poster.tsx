@@ -29,7 +29,7 @@ export const Poster = ({ id, mediaType, src }: { id: number; mediaType?: string;
     let active = true
     getWatchProviders(id, mediaType, country).then((providers) => {
       const unique = new Map<number, FlatRateProps>()
-      for (const provider of [...providers.flatrate || [], ...providers.rent || [], ...providers.buy || []]) {
+      for (const provider of providers.flatrate) {
         if (provider.logo_path && !unique.has(provider.provider_id)) unique.set(provider.provider_id, provider)
       }
       if (active) setAvailability({ key, logos: Array.from(unique.values()).slice(0, 3) })
