@@ -13,7 +13,6 @@ interface CarouselProps {
   period?: 'day' | 'week'
   ranked?: boolean
   releaseOrder?: 'asc' | 'desc'
-  market?: string
   loadTitles?: (page: number) => Promise<TitleInfo[]>
 }
 
@@ -24,7 +23,7 @@ const getRatingColorClass = (rating: number) => {
   return 'bg-slate-700 text-slate-200'
 }
 
-export const CarouselComponent = ({ searchType, title, className, period, ranked, loadTitles, releaseOrder, market }: CarouselProps) => {
+export const CarouselComponent = ({ searchType, title, className, period, ranked, loadTitles, releaseOrder }: CarouselProps) => {
   const [titles, setTitles] = useState<TitleInfo[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState(false)
@@ -113,19 +112,19 @@ export const CarouselComponent = ({ searchType, title, className, period, ranked
   }
 
   return (
-    <section className={className}>
-      <div className='mb-5 flex items-end justify-between gap-4'>
+    <section className={className} aria-label={title} aria-busy={isLoading || expanding}>
+      <div className='mb-3 flex items-center justify-between gap-2 border-b border-slate-800 pb-3 sm:mb-4 sm:gap-4'>
         <div className='flex flex-wrap items-center gap-x-3 gap-y-1'>
-          <h2 className='text-xl font-extrabold text-white sm:text-3xl'>{title}</h2>
+          <h2 className='text-lg font-extrabold leading-tight tracking-tight text-white sm:text-2xl'>{title}</h2>
           {!isLoading && !error && (hasMore || limit < titles.length) && (
             <button type='button' disabled={expanding} onClick={showMore}
-              className='rounded-md border border-slate-700 px-2 py-1 text-xs font-semibold text-cyan-200 hover:bg-slate-800 disabled:opacity-50'>
+              className='min-h-[32px] whitespace-nowrap rounded-full border border-slate-700 px-3 text-xs font-semibold text-cyan-200 hover:border-cyan-500/60 hover:bg-slate-800 focus-visible:outline focus-visible:outline-cyan-400 disabled:opacity-50'>
               {expanding ? 'Cargando…' : 'Ver más'}
             </button>
           )}
           {moreError && <span role='status' className='text-xs text-rose-300'>No se pudieron cargar más títulos.</span>}
         </div>
-        {!isLoading && !error && titles.length > 1 && <div className='flex items-center gap-2'>
+        {!isLoading && !error && titles.length > 1 && <div className='flex shrink-0 items-center gap-1 sm:gap-2'>
           <button
             type='button'
             onClick={() => scrollCarousel('previous')}
@@ -151,7 +150,7 @@ export const CarouselComponent = ({ searchType, title, className, period, ranked
         <p className='text-slate-300'>Todavía no hay títulos para mostrar.</p>
       ) : <div
         ref={carouselRef}
-        className='no-scrollbar flex cursor-grab snap-x snap-mandatory gap-4 overflow-x-auto pb-4 pt-1 sm:gap-5'
+        className='no-scrollbar flex cursor-grab snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-4 pt-1 focus-visible:outline focus-visible:outline-cyan-400 sm:gap-5'
         tabIndex={0}
         aria-label={title}
         onScroll={(event) => {
@@ -212,16 +211,16 @@ export const CarouselComponent = ({ searchType, title, className, period, ranked
       >
         {isLoading
           ? Array.from({ length: 6 }, (_, index) => (
-              <div key={index} className='w-36 flex-none animate-pulse sm:w-48'>
+              <div key={index} className='w-[clamp(124px,39vw,168px)] flex-none motion-safe:animate-pulse sm:w-48'>
                 <div className='aspect-[2/3] rounded-2xl bg-slate-800' />
                 <div className='mt-3 h-4 rounded bg-slate-800' />
               </div>
             ))
           : titles.slice(0, limit).map(({ id, posterUrl, name, rating, media_type, releaseDay }, index) => (
-              <article key={`${media_type}-${id}`} className='group w-36 flex-none snap-start sm:w-48'>
+              <article key={`${media_type}-${id}`} className='group w-[clamp(124px,39vw,168px)] flex-none snap-start sm:w-48'>
                 <Link to={`/card/${media_type}/${id}`} className='block focus:outline-none'>
                   <div className='relative aspect-[2/3] overflow-hidden rounded-2xl bg-slate-800 shadow-xl shadow-black/20 ring-1 ring-white/10 motion-safe:transition motion-safe:duration-300 motion-safe:group-hover:-translate-y-1 group-hover:ring-cyan-400/60 group-focus-within:ring-2 group-focus-within:ring-cyan-400'>
-                    <Poster id={id} mediaType={media_type} src={posterUrl} market={market} />
+                    <Poster id={id} mediaType={media_type} src={posterUrl} />
                     <div className='absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-slate-950/90 to-transparent' />
                     <span className={`absolute right-2 top-2 rounded-lg px-2 py-1 text-xs font-black shadow ${getRatingColorClass(Number(rating))}`}>
                       {Number(rating) === 0 ? '—' : Number(rating).toFixed(1)}
@@ -229,7 +228,7 @@ export const CarouselComponent = ({ searchType, title, className, period, ranked
                   </div>
                   {ranked && <p className='mt-3 text-xs font-bold uppercase tracking-widest text-cyan-300'>Puesto {index + 1}</p>}
                   <h3 className={`${ranked ? 'mt-1' : 'mt-3'} line-clamp-2 text-sm font-bold leading-5 text-slate-100 transition group-hover:text-cyan-300 sm:text-base`}>{name}</h3>
-                  <p className='mt-1 text-xs text-slate-500'>{releaseDay || 'Fecha por confirmar'}</p>
+                  <p className='mt-1 text-xs text-slate-400'>{releaseDay || 'Fecha por confirmar'}</p>
                 </Link>
               </article>
             ))}

@@ -20,7 +20,7 @@ type SearchBarProps = {
 }
 
 const SearchBar = ({ value, onChange, onSubmit, compact }: SearchBarProps) => (
-  <form onSubmit={onSubmit} className='w-full' role='search'>
+  <form onSubmit={onSubmit} className='w-full' role='search' aria-label='Buscar en el catálogo'>
     <label htmlFor='main-search' className='sr-only'>
       Buscar películas y series
     </label>
@@ -128,10 +128,11 @@ export const SearchPage = () => {
   if (!paramSearchQuery) {
     return (
       <main className='min-h-screen bg-slate-950 text-white'>
-        <section className='relative isolate overflow-hidden px-4 py-16 sm:px-6 sm:py-20'>
+        <section className='relative isolate overflow-hidden border-b border-white/10 px-4 py-8 sm:px-6 sm:py-12'>
           <div className='absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,_rgba(8,145,178,0.32),_transparent_38%),radial-gradient(circle_at_80%_20%,_rgba(124,58,237,0.24),_transparent_34%),linear-gradient(to_bottom,_#0f172a,_#020617)]' />
           <div className='absolute left-1/2 top-8 -z-10 h-64 w-64 -translate-x-1/2 rounded-full bg-cyan-500/10 blur-3xl sm:h-96 sm:w-96' />
           <div className='mx-auto max-w-4xl text-center'>
+            <h1 className='sr-only'>Películas y series</h1>
             <div>
               <SearchBar value={searchQuery} onChange={setSearchQuery} onSubmit={handleSubmit} />
             </div>
@@ -139,7 +140,7 @@ export const SearchPage = () => {
           </div>
         </section>
 
-        <section className='mx-auto max-w-7xl space-y-12 px-4 pb-20 sm:px-6 lg:px-8'>
+        <section aria-label='Descubrir películas y series' className='mx-auto max-w-7xl space-y-8 px-4 pb-16 pt-7 sm:space-y-12 sm:px-6 sm:pt-10 lg:px-8'>
           <CarouselComponent searchType='movie' title='Top 10 de películas de la semana' ranked />
           <CarouselComponent searchType='tv' title='Top 10 de series de la semana' ranked />
           <CarouselComponent searchType='all' title='Tendencias de hoy' period='day' />
