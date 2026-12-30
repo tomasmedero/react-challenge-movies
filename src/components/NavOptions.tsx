@@ -13,7 +13,7 @@ export const NavOptions = ({ title, optionlink }: NavDropdownOption) => {
     return (
         <li>
             <NavLink
-                className={({ isActive }) => `block rounded-lg px-3 py-2 text-sm font-medium transition md:px-0 ${isActive ? 'text-cyan-400' : 'text-slate-300 hover:bg-slate-800 hover:text-white md:hover:bg-transparent md:hover:text-white'}`}
+                className={({ isActive }) => `flex min-h-11 items-center justify-center border-b-2 px-1 text-center text-xs font-semibold transition md:min-h-0 md:border-0 md:px-0 md:text-sm ${isActive ? 'border-cyan-400 bg-cyan-400/10 text-cyan-300 md:bg-transparent' : 'border-transparent text-slate-300 hover:bg-slate-800 hover:text-white md:hover:bg-transparent'}`}
                 to={`/${optionlink}`}
             >
                 {title}

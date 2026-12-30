@@ -118,12 +118,12 @@ export const CarouselComponent = ({ searchType, title, className, period, ranked
         <div className='flex flex-wrap items-center gap-x-3 gap-y-1'>
           <h2 className='text-lg font-extrabold leading-tight tracking-tight text-white sm:text-2xl'>{title}</h2>
           {moreTo ? (
-            <Link to={moreTo} aria-label={`Ver más de ${title}`} className='inline-flex min-h-[32px] items-center whitespace-nowrap rounded-full border border-slate-700 px-3 text-xs font-semibold text-cyan-200 hover:border-cyan-500/60 hover:bg-slate-800 focus-visible:outline focus-visible:outline-cyan-400'>
+            <Link to={moreTo} aria-label={`Ver más de ${title}`} className='inline-flex min-h-11 sm:min-h-[32px] items-center whitespace-nowrap rounded-full border border-slate-700 px-3 text-xs font-semibold text-cyan-200 hover:border-cyan-500/60 hover:bg-slate-800 focus-visible:outline focus-visible:outline-cyan-400'>
               Ver más <span aria-hidden='true' className='ml-1'>→</span>
             </Link>
           ) : !isLoading && !error && (hasMore || limit < titles.length) && (
             <button type='button' disabled={expanding} onClick={showMore}
-              className='min-h-[32px] whitespace-nowrap rounded-full border border-slate-700 px-3 text-xs font-semibold text-cyan-200 hover:border-cyan-500/60 hover:bg-slate-800 focus-visible:outline focus-visible:outline-cyan-400 disabled:opacity-50'>
+              className='min-h-11 sm:min-h-[32px] whitespace-nowrap rounded-full border border-slate-700 px-3 text-xs font-semibold text-cyan-200 hover:border-cyan-500/60 hover:bg-slate-800 focus-visible:outline focus-visible:outline-cyan-400 disabled:opacity-50'>
               {expanding ? 'Cargando…' : 'Ver más'}
             </button>
           )}
@@ -134,7 +134,7 @@ export const CarouselComponent = ({ searchType, title, className, period, ranked
             type='button'
             onClick={() => scrollCarousel('previous')}
             aria-label={`Ver títulos anteriores en ${title}`}
-            className='grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-white/5 text-xl text-slate-200 transition hover:border-cyan-400/60 hover:bg-cyan-400/10 hover:text-cyan-300 focus:outline-none focus:ring-2 focus:ring-cyan-400'
+            className='grid h-11 w-11 sm:h-10 sm:w-10 place-items-center rounded-full border border-white/15 bg-white/5 text-xl text-slate-200 transition hover:border-cyan-400/60 hover:bg-cyan-400/10 hover:text-cyan-300 focus:outline-none focus:ring-2 focus:ring-cyan-400'
           >
             <span aria-hidden='true'>‹</span>
           </button>
@@ -142,7 +142,7 @@ export const CarouselComponent = ({ searchType, title, className, period, ranked
             type='button'
             onClick={() => scrollCarousel('next')}
             aria-label={`Ver más títulos en ${title}`}
-            className='grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-white/5 text-xl text-slate-200 transition hover:border-cyan-400/60 hover:bg-cyan-400/10 hover:text-cyan-300 focus:outline-none focus:ring-2 focus:ring-cyan-400'
+            className='grid h-11 w-11 sm:h-10 sm:w-10 place-items-center rounded-full border border-white/15 bg-white/5 text-xl text-slate-200 transition hover:border-cyan-400/60 hover:bg-cyan-400/10 hover:text-cyan-300 focus:outline-none focus:ring-2 focus:ring-cyan-400'
           >
             <span aria-hidden='true'>›</span>
           </button>
@@ -155,7 +155,7 @@ export const CarouselComponent = ({ searchType, title, className, period, ranked
         <p className='text-slate-300'>Todavía no hay títulos para mostrar.</p>
       ) : <div
         ref={carouselRef}
-        className='no-scrollbar flex cursor-grab snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-4 pt-1 focus-visible:outline focus-visible:outline-cyan-400 sm:gap-5'
+        className='no-scrollbar flex cursor-grab snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-1 pb-4 pt-1 focus-visible:outline focus-visible:outline-cyan-400 sm:gap-5'
         tabIndex={0}
         aria-label={title}
         onScroll={(event) => {

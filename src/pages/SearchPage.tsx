@@ -24,7 +24,7 @@ const SearchBar = ({ value, onChange, onSubmit, compact }: SearchBarProps) => (
       Buscar películas y series
     </label>
     <div className={`group relative mx-auto flex items-center rounded-2xl border border-white/15 bg-slate-900 shadow-2xl shadow-black/20 transition focus-within:border-cyan-400 focus-within:ring-4 focus-within:ring-cyan-400/15 ${compact ? 'max-w-3xl' : 'max-w-2xl'}`}>
-      <svg className='ml-5 h-5 w-5 flex-none text-slate-400 transition group-focus-within:text-cyan-600' aria-hidden='true' fill='none' viewBox='0 0 24 24' stroke='currentColor'>
+      <svg className='ml-3 h-5 sm:ml-5 w-5 flex-none text-slate-400 transition group-focus-within:text-cyan-600' aria-hidden='true' fill='none' viewBox='0 0 24 24' stroke='currentColor'>
         <path strokeLinecap='round' strokeLinejoin='round' strokeWidth='2' d='m21 21-4.35-4.35m2.1-5.4a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z' />
       </svg>
       <input
@@ -34,11 +34,11 @@ const SearchBar = ({ value, onChange, onSubmit, compact }: SearchBarProps) => (
         onChange={(event) => onChange(event.target.value)}
         placeholder='Buscar una película o serie...'
         autoComplete='off'
-        className='min-w-0 flex-1 border-0 bg-transparent px-4 py-4 text-base text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-0 sm:py-5 sm:text-lg'
+        className='min-w-0 flex-1 scroll-mt-32 border-0 bg-transparent px-2.5 py-3 text-base text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-0 sm:px-4 sm:py-5 sm:text-lg'
       />
       <button
         type='submit'
-        className='m-1.5 flex-none rounded-xl bg-cyan-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-300 sm:px-7 sm:py-3.5 sm:text-base'
+        className='m-1.5 flex-none rounded-xl bg-cyan-600 px-3 py-3 text-sm font-bold text-white transition hover:bg-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-300 sm:px-7 sm:py-3.5 sm:text-base'
       >
         Buscar
       </button>
@@ -127,7 +127,7 @@ export const SearchPage = () => {
   if (!paramSearchQuery) {
     return (
       <main className='min-h-screen bg-slate-950 text-white'>
-        <section className='relative isolate overflow-hidden border-b border-white/10 px-4 py-8 sm:px-6 sm:py-12'>
+        <section className='relative isolate overflow-hidden border-b border-white/10 px-3 py-5 sm:px-6 sm:py-12'>
           <div className='absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,_rgba(8,145,178,0.32),_transparent_38%),radial-gradient(circle_at_80%_20%,_rgba(124,58,237,0.24),_transparent_34%),linear-gradient(to_bottom,_#0f172a,_#020617)]' />
           <div className='absolute left-1/2 top-8 -z-10 h-64 w-64 -translate-x-1/2 rounded-full bg-cyan-500/10 blur-3xl sm:h-96 sm:w-96' />
           <div className='mx-auto max-w-4xl text-center'>
@@ -151,7 +151,7 @@ export const SearchPage = () => {
 
   return (
     <main className='min-h-screen bg-slate-950 pb-16'>
-      <section className='bg-slate-900 px-4 py-10 sm:px-6 sm:py-14'>
+      <section className='bg-slate-900 px-3 py-6 sm:px-6 sm:py-14'>
         <div className='mx-auto max-w-7xl'>
           <p className='mb-3 text-center text-sm font-semibold uppercase tracking-[0.18em] text-cyan-400'>Buscar en el catálogo</p>
           <SearchBar value={searchQuery} onChange={setSearchQuery} onSubmit={handleSubmit} compact />
@@ -160,7 +160,7 @@ export const SearchPage = () => {
       </section>
 
       <section className='mx-auto max-w-7xl px-3 py-8 sm:px-6 lg:px-8'>
-        {!notice && <h1 className='mb-5 text-2xl font-extrabold text-slate-100 sm:text-3xl'>Resultados para “{paramSearchQuery}”</h1>}
+        {!notice && <h1 className='mb-5 break-words text-xl font-extrabold text-slate-100 sm:text-3xl'>Resultados para “{paramSearchQuery}”</h1>}
         {isLoading ? (
           <LoadingPage />
         ) : error ? (

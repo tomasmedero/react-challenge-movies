@@ -7,10 +7,8 @@ import { CountrySelector } from './CountrySelector'
 
 export const Navbar = () => {
   const [isOpenProfile, setIsOpenProfile] = useState(false)
-  const [isOpenMobileMenu, setIsOpenMobileMenu] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const dropdownRef = useRef<HTMLDivElement | null>(null)
-  const mobileMenuRef = useRef<HTMLDivElement | null>(null)
   const dispatch = useDispatch()
   const navigate = useNavigate()
   const { status, photoURL } = useSelector((state: RootState) => state.auth)
@@ -29,9 +27,6 @@ export const Navbar = () => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setIsOpenProfile(false)
       }
-      if (mobileMenuRef.current && !mobileMenuRef.current.contains(event.target as Node)) {
-        setIsOpenMobileMenu(false)
-      }
     }
 
     document.addEventListener('mousedown', handleClickOutside)
@@ -39,8 +34,8 @@ export const Navbar = () => {
   }, [])
 
   return (
-    <nav className='sticky top-0 z-50 border-b border-white/10 bg-slate-950/95 text-white shadow-lg shadow-black/10 backdrop-blur'>
-      <div className='mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8'>
+    <nav aria-label='Navegación principal' className='sticky top-0 z-50 border-b border-white/10 bg-slate-950/95 text-white shadow-lg shadow-black/10 backdrop-blur'>
+      <div className='mx-auto flex h-14 max-w-7xl items-center gap-2 px-3 sm:px-6 md:h-16 md:gap-3 lg:px-8'>
         <Link className='flex flex-none items-center gap-2 font-black tracking-tight' to='/'>
           <span aria-hidden='true' className='brand-mark' />
           <span className='text-lg'>Plano<span className='text-cyan-300'> Play</span></span>
@@ -64,7 +59,11 @@ export const Navbar = () => {
         </form>
 
         <div className='ml-auto flex items-center gap-2 lg:ml-0'>
-          <button type='button' onClick={() => navigate('/')} aria-label='Ir a buscar' className='rounded-lg p-2 text-slate-300 transition hover:bg-white/10 hover:text-white lg:hidden'>
+          <button type='button' onClick={() => {
+            const input = document.getElementById('main-search')
+            if (input) input.focus()
+            else navigate('/')
+          }} aria-label='Ir a buscar' className='grid h-11 w-11 place-items-center rounded-lg text-slate-300 transition hover:bg-white/10 hover:text-white lg:hidden'>
             <svg className='h-5 w-5' aria-hidden='true' fill='none' viewBox='0 0 24 24' stroke='currentColor'>
               <path strokeLinecap='round' strokeLinejoin='round' strokeWidth='2' d='m21 21-4.35-4.35m2.1-5.4a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z' />
             </svg>
@@ -88,23 +87,14 @@ export const Navbar = () => {
             </div>
           ) : null}
 
-          <div className='relative md:hidden' ref={mobileMenuRef}>
-            <button type='button' onClick={() => setIsOpenMobileMenu((open) => !open)} aria-expanded={isOpenMobileMenu} aria-label='Abrir menú' className='rounded-lg p-2 text-slate-300 hover:bg-white/10 hover:text-white'>
-              <svg className='h-6 w-6' fill='none' viewBox='0 0 24 24' stroke='currentColor' aria-hidden='true'>
-                <path strokeLinecap='round' strokeLinejoin='round' strokeWidth='2' d={isOpenMobileMenu ? 'M6 18 18 6M6 6l12 12' : 'M4 6h16M4 12h16M4 18h16'} />
-              </svg>
-            </button>
-            {isOpenMobileMenu && (
-              <ul className='absolute right-0 mt-3 w-52 space-y-1 rounded-xl border border-slate-700 bg-slate-900 p-2 text-slate-100 shadow-xl' onClick={() => setIsOpenMobileMenu(false)}>
-                <NavOptions optionlink='tv' title='Series' />
-                <NavOptions optionlink='movie' title='Películas' />
-                <NavOptions optionlink='tendency' title='Tendencias' />
-                {status === 'autenticado' && <NavOptions optionlink='favorites' title='Favoritos' />}
-              </ul>
-            )}
-          </div>
         </div>
       </div>
+      <ul className='flex items-stretch gap-1 border-t border-white/5 px-2 md:hidden [&>li]:min-w-0 [&>li]:flex-1'>
+        <NavOptions optionlink='tv' title='Series' />
+        <NavOptions optionlink='movie' title='Películas' />
+        <NavOptions optionlink='tendency' title='Tendencias' />
+        {status === 'autenticado' && <NavOptions optionlink='favorites' title='Favoritos' />}
+      </ul>
     </nav>
   )
 }

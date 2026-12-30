@@ -26,10 +26,10 @@ export const TitleTypePage = () => {
   const categories = typeMedia === 'movie' ? movieCategories : tvCategories
 
   return (
-    <main className='min-h-[calc(100vh-4rem)] bg-slate-950 px-4 py-12 text-white sm:px-6 sm:py-16 lg:px-8'>
+    <main className='min-h-[calc(100vh-4rem)] bg-slate-950 px-3 py-6 text-white sm:px-6 sm:py-16 lg:px-8'>
       <div className='mx-auto max-w-7xl'>
         <p className='text-sm font-bold uppercase tracking-[0.2em] text-cyan-400'>Explorar catálogo</p>
-        <h1 className='mt-2 text-4xl font-black tracking-tight sm:text-5xl'>{pageInfo}</h1>
+        <h1 className='mt-2 text-3xl font-black tracking-tight sm:text-5xl'>{pageInfo}</h1>
         <div className='mt-8 space-y-9 sm:mt-10 sm:space-y-12'>
           {categories.map((category) => (
             <CatalogCarousel

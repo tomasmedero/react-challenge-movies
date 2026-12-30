@@ -45,11 +45,11 @@ export const Poster = ({ id, mediaType, src }: { id: number; mediaType?: string;
         sizes='(min-width: 640px) 240px, 45vw'
         className='h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105' />
       {logos.length > 0 && (
-        <div className='absolute bottom-2 left-2 z-10 flex gap-1 rounded-lg bg-slate-950/90 p-1.5'>
+        <div className='absolute inset-x-1 bottom-1 z-10 flex max-w-fit gap-1 rounded-lg bg-slate-950/90 p-1 sm:inset-x-2 sm:bottom-2 sm:p-1.5'>
           {logos.map((provider) => (
             <img key={provider.provider_id} src={`https://image.tmdb.org/t/p/w45${provider.logo_path}`}
               alt={provider.provider_name} title={provider.provider_name} draggable={false}
-              className='h-8 w-8 rounded-md object-contain sm:h-10 sm:w-10' />
+              className='aspect-square w-8 min-w-0 rounded-md object-contain sm:h-10 sm:w-10' />
           ))}
         </div>
       )}

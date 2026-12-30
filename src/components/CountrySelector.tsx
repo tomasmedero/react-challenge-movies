@@ -47,7 +47,7 @@ export const CountrySelector = () => {
         aria-controls={listboxId}
         aria-label={`País seleccionado: ${selectedCountry.name}`}
         onClick={() => setIsOpen((open) => !open)}
-        className='flex h-9 items-center rounded-xl border border-white/10 bg-white/10 px-2 text-slate-200 transition hover:bg-white/15 focus:outline-none focus:ring-2 focus:ring-cyan-400 sm:px-3'
+        className='flex h-11 items-center rounded-xl border border-white/10 bg-white/10 px-2 text-slate-200 transition hover:bg-white/15 focus:outline-none focus:ring-2 focus:ring-cyan-400 sm:px-3 md:h-9'
       >
         <img src={selectedCountry.flagImage} alt='' className='h-4 sm:h-5 w-auto mr-1 sm:mr-2' />
         <span className='hidden text-xs sm:block'>{selectedCountry.name}</span>
@@ -63,7 +63,7 @@ export const CountrySelector = () => {
               <button
                 type='button'
                 onClick={() => handleCountrySelect(country.name)}
-                className={`flex w-full items-center px-3 py-2.5 text-left text-sm text-slate-100 hover:bg-slate-800 focus:bg-slate-800 focus:outline-none ${selectedCountry.name === country.name ? 'bg-cyan-950 font-semibold text-cyan-200' : ''}`}
+                className={`flex min-h-11 w-full items-center px-3 py-2.5 text-left text-sm text-slate-100 hover:bg-slate-800 focus:bg-slate-800 focus:outline-none ${selectedCountry.name === country.name ? 'bg-cyan-950 font-semibold text-cyan-200' : ''}`}
               >
                 <img src={country.flagImage} alt='' className='h-4 sm:h-5 w-auto mr-1 sm:mr-2' />
                 <span className='truncate'>{country.name}</span>

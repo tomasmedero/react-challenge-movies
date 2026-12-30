@@ -98,16 +98,16 @@ export const IdCard: React.FC<IdCardProps> = ({ title }) => {
           </div>
         )}
 
-        <div className='relative mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 sm:py-16 md:grid-cols-[minmax(220px,320px)_1fr] md:gap-12 lg:px-8'>
-          <div className='mx-auto w-full max-w-[300px] md:mx-0'>
+        <div className='relative mx-auto grid max-w-7xl gap-4 px-3 py-5 sm:px-6 sm:py-16 md:grid-cols-[minmax(220px,320px)_1fr] md:gap-12 lg:px-8'>
+          <div className='mx-auto w-full max-w-[300px] max-sm:max-w-[150px] md:mx-0'>
             <img src={title.posterUrl} alt={`Póster de ${title.name}`} decoding='async' className='aspect-[2/3] w-full rounded-3xl object-cover shadow-2xl shadow-black/50 ring-1 ring-white/15' />
           </div>
 
-          <div className='flex min-w-0 flex-col justify-center rounded-3xl bg-slate-950/70 p-5 shadow-2xl shadow-black/20 ring-1 ring-white/10 backdrop-blur-md sm:p-8'>
+          <div className='flex min-w-0 flex-col justify-center rounded-2xl bg-slate-950/70 p-4 sm:rounded-3xl shadow-2xl shadow-black/20 ring-1 ring-white/10 backdrop-blur-md sm:p-8'>
             <div className='flex flex-wrap items-start justify-between gap-4'>
               <div>
                 <p className='mb-3 text-sm font-bold uppercase tracking-[0.18em] text-cyan-400'>{title.programType}</p>
-                <h1 className='max-w-4xl text-3xl font-black leading-tight tracking-tight sm:text-5xl'>{title.name}</h1>
+                <h1 className='max-w-4xl break-words text-2xl font-black leading-tight tracking-tight sm:text-5xl'>{title.name}</h1>
                 {title.originalName && title.originalName !== title.name && (
                   <p className='mt-2 text-base text-slate-400 sm:text-lg'>{title.originalName}</p>
                 )}
@@ -132,10 +132,10 @@ export const IdCard: React.FC<IdCardProps> = ({ title }) => {
               </div>
             )}
 
-            <p className='mt-7 max-w-3xl text-base leading-7 text-slate-300 sm:text-lg sm:leading-8'>{title.description}</p>
+            <p className='order-1 mt-5 max-w-3xl md:order-none md:mt-7 text-base leading-7 text-slate-300 sm:text-lg sm:leading-8'>{title.description}</p>
 
             {nextEpisode && nextAirDate && Number.isFinite(nextAirDate.getTime()) && (
-              <section className='mt-6 rounded-2xl border border-cyan-400/25 bg-cyan-400/10 p-4'>
+              <section className='order-2 mt-5 rounded-2xl md:order-none md:mt-6 border border-cyan-400/25 bg-cyan-400/10 p-4'>
                 <h2 className='font-bold text-cyan-300'>Próximo episodio</h2>
                 <p className='mt-1 text-slate-200'>
                   Temporada {nextEpisode.season_number}, episodio {nextEpisode.episode_number}
@@ -146,8 +146,8 @@ export const IdCard: React.FC<IdCardProps> = ({ title }) => {
                 </time>
               </section>
             )}
-            <div className='mt-9 rounded-3xl border border-white/10 bg-slate-900/75 p-5 shadow-xl backdrop-blur sm:p-7'>
-              <div className='mb-6 flex flex-wrap items-baseline justify-between gap-2'>
+            <div className='mt-5 rounded-2xl border border-white/10 bg-slate-900/75 p-4 md:mt-9 shadow-xl backdrop-blur sm:p-7'>
+              <div className='mb-3 flex flex-wrap sm:mb-6 items-baseline justify-between gap-2'>
                 <h2 className='text-xl font-black sm:text-2xl'>Dónde ver</h2>
                 <span className='text-sm text-slate-400'>Disponibilidad en {countryName}</span>
               </div>
