@@ -9,7 +9,6 @@ import { getAPISearch, isRestrictedSearchQuery } from '../helpers/getAPISearch'
 import { TitleInfo } from '../types/types'
 import { loadMovieReleases } from '../helpers/movieReleases'
 
-const loadRecent = (page: number) => loadMovieReleases('now_playing', page)
 const loadUpcoming = (page: number) => loadMovieReleases('upcoming', page)
 
 type SearchBarProps = {
@@ -144,8 +143,7 @@ export const SearchPage = () => {
           <CarouselComponent searchType='movie' title='Top 10 de películas de la semana' ranked />
           <CarouselComponent searchType='tv' title='Top 10 de series de la semana' ranked />
           <CarouselComponent searchType='all' title='Tendencias de hoy' period='day' />
-          <CarouselComponent searchType='movie' title='Estrenos recientes' loadTitles={loadRecent} releaseOrder='desc' />
-          <CarouselComponent searchType='movie' title='Próximos estrenos' loadTitles={loadUpcoming} releaseOrder='asc' />
+          <CarouselComponent searchType='movie' title='Próximos estrenos de películas' loadTitles={loadUpcoming} releaseOrder='asc' />
         </section>
       </main>
     )
