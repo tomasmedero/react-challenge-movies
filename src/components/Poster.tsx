@@ -49,7 +49,7 @@ export const Poster = ({ id, mediaType, src }: { id: number; mediaType?: string;
           {logos.map((provider) => (
             <img key={provider.provider_id} src={`https://image.tmdb.org/t/p/w45${provider.logo_path}`}
               alt={provider.provider_name} title={provider.provider_name} draggable={false}
-              className='h-7 w-7 rounded-md object-contain sm:h-8 sm:w-8' />
+              className='h-8 w-8 rounded-md object-contain sm:h-10 sm:w-10' />
           ))}
         </div>
       )}

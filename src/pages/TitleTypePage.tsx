@@ -1,5 +1,8 @@
 import { useParams } from 'react-router-dom'
-import { CardTypeComponent } from '../components/CardTypeComponent'
+import { useCallback } from 'react'
+import { CarouselComponent } from '../components/CarouselComponent'
+import { getAPIMedia } from '../helpers/getAPIMedia'
+import { loadMovieReleases } from '../helpers/movieReleases'
 import { usePageInfo } from '../hooks/usePageInfo'
 
 const movieCategories = [
@@ -27,20 +30,28 @@ export const TitleTypePage = () => {
       <div className='mx-auto max-w-7xl'>
         <p className='text-sm font-bold uppercase tracking-[0.2em] text-cyan-400'>Explorar catálogo</p>
         <h1 className='mt-2 text-4xl font-black tracking-tight sm:text-5xl'>{pageInfo}</h1>
-        <p className='mt-4 max-w-2xl text-slate-400'>Elegí una colección para descubrir nuevos títulos.</p>
-
-        <div className='mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4'>
+        <div className='mt-8 space-y-9 sm:mt-10 sm:space-y-12'>
           {categories.map((category) => (
-            <CardTypeComponent
-              key={category.link}
-              titleTypeInfo={searchType}
-              link={category.link}
+            <CatalogCarousel
+              key={`${searchType}/${category.link}`}
+              typeMedia={searchType}
+              category={category.link}
               title={category.title}
-              description={category.description}
             />
           ))}
         </div>
       </div>
     </main>
   )
+}
+
+function CatalogCarousel({ typeMedia, category, title }: { typeMedia: string; category: string; title: string }) {
+  const loadTitles = useCallback((page: number) => {
+    if (typeMedia === 'movie' && (category === 'upcoming' || category === 'streaming')) {
+      return loadMovieReleases(category, page)
+    }
+    return getAPIMedia({ typeMedia, typeSearch: category, page })
+  }, [category, typeMedia])
+
+  return <CarouselComponent searchType={typeMedia} title={title} loadTitles={loadTitles} moreTo={`/${typeMedia}/${category}`} />
 }

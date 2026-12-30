@@ -14,6 +14,7 @@ interface CarouselProps {
   ranked?: boolean
   releaseOrder?: 'asc' | 'desc'
   loadTitles?: (page: number) => Promise<TitleInfo[]>
+  moreTo?: string
 }
 
 const getRatingColorClass = (rating: number) => {
@@ -23,7 +24,7 @@ const getRatingColorClass = (rating: number) => {
   return 'bg-slate-700 text-slate-200'
 }
 
-export const CarouselComponent = ({ searchType, title, className, period, ranked, loadTitles, releaseOrder }: CarouselProps) => {
+export const CarouselComponent = ({ searchType, title, className, period, ranked, loadTitles, releaseOrder, moreTo }: CarouselProps) => {
   const [titles, setTitles] = useState<TitleInfo[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState(false)
@@ -116,7 +117,11 @@ export const CarouselComponent = ({ searchType, title, className, period, ranked
       <div className='mb-3 flex items-center justify-between gap-2 border-b border-slate-800 pb-3 sm:mb-4 sm:gap-4'>
         <div className='flex flex-wrap items-center gap-x-3 gap-y-1'>
           <h2 className='text-lg font-extrabold leading-tight tracking-tight text-white sm:text-2xl'>{title}</h2>
-          {!isLoading && !error && (hasMore || limit < titles.length) && (
+          {moreTo ? (
+            <Link to={moreTo} aria-label={`Ver más de ${title}`} className='inline-flex min-h-[32px] items-center whitespace-nowrap rounded-full border border-slate-700 px-3 text-xs font-semibold text-cyan-200 hover:border-cyan-500/60 hover:bg-slate-800 focus-visible:outline focus-visible:outline-cyan-400'>
+              Ver más <span aria-hidden='true' className='ml-1'>→</span>
+            </Link>
+          ) : !isLoading && !error && (hasMore || limit < titles.length) && (
             <button type='button' disabled={expanding} onClick={showMore}
               className='min-h-[32px] whitespace-nowrap rounded-full border border-slate-700 px-3 text-xs font-semibold text-cyan-200 hover:border-cyan-500/60 hover:bg-slate-800 focus-visible:outline focus-visible:outline-cyan-400 disabled:opacity-50'>
               {expanding ? 'Cargando…' : 'Ver más'}
