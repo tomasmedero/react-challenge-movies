@@ -5,6 +5,7 @@ import { CarouselComponent } from '../components/CarouselComponent'
 import { NoResultComponent } from '../components/NoResultComponent'
 import { Pagination } from '../components/paginationComponent'
 import { TitleCard } from '../components/TitleCard'
+import { SearchSuggestions } from '../components/SearchSuggestions'
 import { getAPISearch, isRestrictedSearchQuery } from '../helpers/getAPISearch'
 import { TitleInfo } from '../types/types'
 import { loadMovieReleases } from '../helpers/movieReleases'
@@ -27,13 +28,11 @@ const SearchBar = ({ value, onChange, onSubmit, compact }: SearchBarProps) => (
       <svg className='ml-3 h-5 sm:ml-5 w-5 flex-none text-slate-400 transition group-focus-within:text-cyan-600' aria-hidden='true' fill='none' viewBox='0 0 24 24' stroke='currentColor'>
         <path strokeLinecap='round' strokeLinejoin='round' strokeWidth='2' d='m21 21-4.35-4.35m2.1-5.4a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z' />
       </svg>
-      <input
+      <SearchSuggestions
         id='main-search'
-        type='search'
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder='Buscar una película o serie...'
-        autoComplete='off'
         className='min-w-0 flex-1 scroll-mt-32 border-0 bg-transparent px-2.5 py-3 text-base text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-0 sm:px-4 sm:py-5 sm:text-lg'
       />
       <button
@@ -127,9 +126,8 @@ export const SearchPage = () => {
   if (!paramSearchQuery) {
     return (
       <main className='min-h-screen bg-slate-950 text-white'>
-        <section className='relative isolate overflow-hidden border-b border-white/10 px-3 py-5 sm:px-6 sm:py-12'>
+        <section className='relative z-10 isolate border-b border-white/10 px-3 py-5 sm:px-6 sm:py-12'>
           <div className='absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,_rgba(8,145,178,0.32),_transparent_38%),radial-gradient(circle_at_80%_20%,_rgba(124,58,237,0.24),_transparent_34%),linear-gradient(to_bottom,_#0f172a,_#020617)]' />
-          <div className='absolute left-1/2 top-8 -z-10 h-64 w-64 -translate-x-1/2 rounded-full bg-cyan-500/10 blur-3xl sm:h-96 sm:w-96' />
           <div className='mx-auto max-w-4xl text-center'>
             <h1 className='sr-only'>Películas y series</h1>
             <div>

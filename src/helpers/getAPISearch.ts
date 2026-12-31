@@ -87,6 +87,7 @@ export const getAPISearch = async ({
         posterUrl: search.poster_path
           ? `https://image.tmdb.org/t/p/w500/${search.poster_path}`
           : '/posterWhite.jpg',
+        releaseDate: isMovie ? search.release_date : search.first_air_date,
         releaseDay: formatDate(
           isMovie ? search.release_date : search.first_air_date
         ),

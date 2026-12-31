@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { RootState } from '../store/store'
 import { NavOptions } from './NavOptions'
 import { CountrySelector } from './CountrySelector'
+import { SearchSuggestions } from './SearchSuggestions'
 
 export const Navbar = () => {
   const [isOpenProfile, setIsOpenProfile] = useState(false)
@@ -54,7 +55,7 @@ export const Navbar = () => {
             <svg className='pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400' aria-hidden='true' fill='none' viewBox='0 0 24 24' stroke='currentColor'>
               <path strokeLinecap='round' strokeLinejoin='round' strokeWidth='2' d='m21 21-4.35-4.35m2.1-5.4a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z' />
             </svg>
-            <input id='nav-search' type='search' value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder='Buscar...' autoComplete='off' className='w-full rounded-xl border border-white/10 bg-white/10 py-2 pl-9 pr-3 text-sm text-white placeholder:text-slate-400 focus:border-cyan-400 focus:bg-white/15 focus:outline-none focus:ring-2 focus:ring-cyan-400/20' />
+            <SearchSuggestions id='nav-search' value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder='Buscar...' className='w-full rounded-xl border border-white/10 bg-white/10 py-2 pl-9 pr-3 text-sm text-white placeholder:text-slate-400 focus:border-cyan-400 focus:bg-white/15 focus:outline-none focus:ring-2 focus:ring-cyan-400/20' />
           </div>
         </form>
 
